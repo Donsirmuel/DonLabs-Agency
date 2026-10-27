@@ -40,7 +40,7 @@ async function main(){
 
     const resizedLogo = await sharp(extracted).resize(logoSize, logoSize, { fit: 'contain' }).png().toBuffer();
 
-    const composed = await bg.composite([{ input: resizedLogo, gravity: 'centre' }]).toFile(path.join(outDir, `logo-only-${size}.png`));
+    await bg.composite([{ input: resizedLogo, gravity: 'centre' }]).toFile(path.join(outDir, `logo-only-${size}.png`));
     console.log('Wrote', `logo-only-${size}.png`);
     generatedPNGs.push(path.join(outDir, `logo-only-${size}.png`));
   }

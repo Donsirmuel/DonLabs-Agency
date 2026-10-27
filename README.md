@@ -34,11 +34,16 @@ Not listed on purpose: Celery, Redis, Docker — I know them but haven't shipped
 
 ```bash
 npm install
-npm run dev      # local
-npm run build    # dist/
+npm run dev          # local
+npm run typecheck
+npm run lint
+npm test
+npm run build        # Vite + route prerender + dist verification
 ```
 
-Needs `VITE_GA4_MEASUREMENT_ID` for analytics. Canonical, OG, sitemap, and robots all point at `https://donlabs.site` — after deploy, confirm `/robots.txt` and `/sitemap.xml` resolve and submit the sitemap in Search Console.
+`VITE_GA4_MEASUREMENT_ID` is optional and defaults to the current GA4 property. Analytics loads only after explicit consent. Canonical, OG, sitemap, and robots all point at `https://donlabs.site` — after deploy, confirm `/robots.txt`, `/sitemap.xml`, and a real 404 on a preview deployment, then submit the sitemap in Search Console.
+
+SEO/AEO reports: [`docs/seo-aeo-audit.md`](docs/seo-aeo-audit.md), [`docs/seo-aeo-implementation.md`](docs/seo-aeo-implementation.md), [`docs/seo-aeo-baseline.md`](docs/seo-aeo-baseline.md).
 
 No Lighthouse score committed (run it live via the badge above). GitHub side: set About → Website to `https://donlabs.site` and topics to `web-agency react typescript django ecommerce tailwindcss vite seo vercel remote`.
 

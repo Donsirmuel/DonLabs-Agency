@@ -1,5 +1,5 @@
 import { Code2, Compass, Rocket, Workflow } from "lucide-react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useRef } from "react";
 import { spring } from "@/components/motion";
 
@@ -11,7 +11,7 @@ const steps = [
 ];
 
 const Process = () => {
-  const prefersReduced = false;
+  const prefersReduced = useReducedMotion() ?? false;
   const listRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({
@@ -59,7 +59,7 @@ const Process = () => {
 };
 
 function StepCard({ step, index, total }: { step: typeof steps[number]; index: number; total: number }) {
-  const prefersReduced = false;
+  const prefersReduced = useReducedMotion() ?? false;
   const ref = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({

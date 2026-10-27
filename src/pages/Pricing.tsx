@@ -1,21 +1,19 @@
 import PricingGrid from "../components/PricingGrid";
 import SEO from "@/components/SEO";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { useContent } from "@/lib/ContentProvider";
+import { STATIC_PAGES, graphForRoute } from "@/lib/seo";
 
 const Pricing = () => {
+  const { content } = useContent();
+  const meta = STATIC_PAGES.pricing;
+
   return (
     <main className="min-h-screen bg-background pt-20">
-  <SEO 
-    title="Web Development Pricing | DonLabs" 
-    description="Starting prices for DonLabs business websites, online stores, and custom web platforms. Compare packages and request a scoped quote." 
-    // canonical will default to the current runtime URL
-    // image uses ASSETS by default; override only when necessary
-        structuredData={{
-          "@context": "https://schema.org",
-          "@type": "PriceSpecification",
-          "name": "Web Development Services Pricing",
-          "priceCurrency": "NGN"
-        }}
-      />
+      <SEO {...meta} structuredData={graphForRoute(meta, content)} />
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+        <Breadcrumbs meta={meta} />
+      </div>
       <div id="pricing">
         <PricingGrid />
       </div>

@@ -1,120 +1,165 @@
 import { useEffect } from 'react';
-import { ASSETS } from '@/lib/assets';
+import {
+  INDEXABLE_ROBOTS,
+  graphForRoute,
+  siteGraph,
+  type RouteMeta,
+} from '@/lib/seo';
+import { SITE, buildCanonical, toAbsoluteUrl } from '@/lib/siteConfig';
 
-interface SEOProps {
-  title?: string;
-  description?: string;
-  keywords?: string;
-  image?: string;
-  url?: string;
-  canonical?: string;
+type SEOProps = RouteMeta & {
+  canonical?: string | null;
   structuredData?: object | null;
-}
-
-const setMetaTag = (selector: string, attr: string, value: string) => {
-  const el = document.querySelector(selector) as HTMLMetaElement | null;
-  if (el) el.setAttribute(attr, value);
 };
 
-const ensureLinkCanonical = (href: string) => {
-  let link = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
-  if (!link) {
-    link = document.createElement('link');
-    link.setAttribute('rel', 'canonical');
-    document.head.appendChild(link);
+const ensureMeta = (
+  attr: 'name' | 'property',
+  key: string,
+  content: string,
+) => {
+  const selector = `meta[${attr}="${key}"]`;
+  let element = document.head.querySelector<HTMLMetaElement>(selector);
+
+  if (!element) {
+    element = document.createElement('meta');
+    element.setAttribute(attr, key);
+    document.head.appendChild(element);
   }
-  link.setAttribute('href', href);
+
+  element.setAttribute('content', content);
 };
 
-const ensureStructuredData = (data: object | null) => {
-  const id = 'page-structured-data';
-  let el = document.getElementById(id) as HTMLScriptElement | null;
-  if (el && !data) {
-    el.remove();
+const removeMeta = (attr: 'name' | 'property', key: string) => {
+  document.head.querySelector(`meta[${attr}="${key}"]`)?.remove();
+};
+
+const ensureLink = (rel: string, href: string) => {
+  let element = document.head.querySelector<HTMLLinkElement>(`link[rel="${rel}"]`);
+
+  if (!element) {
+    element = document.createElement('link');
+    element.setAttribute('rel', rel);
+    document.head.appendChild(element);
+  }
+
+  element.setAttribute('href', href);
+};
+
+const setStructuredData = (id: string, data: object | null) => {
+  let element = document.getElementById(id) as HTMLScriptElement | null;
+
+  if (!data) {
+    element?.remove();
     return;
   }
 
-  if (!el && data) {
-    el = document.createElement('script');
-    el.type = 'application/ld+json';
-    el.id = id;
-    document.head.appendChild(el);
+  if (!element) {
+    element = document.createElement('script');
+    element.type = 'application/ld+json';
+    element.id = id;
+    document.head.appendChild(element);
   }
 
-  if (el && data) {
-    el.textContent = JSON.stringify(data);
-  }
+  element.textContent = JSON.stringify(data);
 };
 
-const PRIMARY_HOST = 'donlabs.site';
-const PRIMARY_ORIGIN = `https://${PRIMARY_HOST}`;
-
-const getDefaultPageUrl = () => {
-  if (typeof window === 'undefined') return `${PRIMARY_ORIGIN}/`;
-  return `${window.location.origin}${window.location.pathname}`;
-};
-
-const SEO = ({ 
-  title = "DonLabs Development Agency",
-  description = "DonLabs Development Agency builds modern software tools, business websites, e-commerce storefronts, and web applications with Latest Technologies.",
-  keywords = "web developer, best web developer in nigeria, nigeria web developer, software developer nigeria, web development agency, django developer, react developer, ecommerce developer, web designer, donlabs, donlabs development agency",
-  image = ASSETS.ogDefault,
-  url = getDefaultPageUrl(),
+/**
+ * Client-side metadata updates for SPA navigation.
+ *
+ * Initial page loads are served from pre-rendered HTML. This component only
+ * keeps the head in sync after client-side route changes. The values come from
+ * `RouteMeta` in `src/lib/seo.ts`, the same module used by the build script.
+ */
+const SEO = ({
+  title,
+  description,
+  path,
   canonical,
-  structuredData = null
+  image,
+  imageAlt,
+  robots,
+  ogType = 'website',
+  structuredData = null,
 }: SEOProps) => {
+  const structuredDataJson = structuredData ? JSON.stringify(structuredData) : '';
 
   useEffect(() => {
+    const isBrowser = typeof window !== 'undefined';
+    const host = isBrowser ? window.location.hostname : SITE.domain;
+    const isProductionHost = host === SITE.domain || host === `www.${SITE.domain}`;
+    const robotsValue = robots || (isProductionHost ? INDEXABLE_ROBOTS : 'noindex, nofollow');
+    const canonicalHref =
+      canonical === null
+        ? null
+        : canonical || buildCanonical(path || (isBrowser ? window.location.pathname : '/'));
+    const imageUrl = toAbsoluteUrl(image || SITE.ogImage);
+    const imageAltText = imageAlt || `${title} preview`;
+    const useDefaultImage = !image;
+
     document.title = title;
 
-    setMetaTag('meta[name="description"]', 'content', description);
-    setMetaTag('meta[name="keywords"]', 'content', keywords);
-    const host = typeof window === 'undefined' ? PRIMARY_HOST : window.location.hostname;
-    const isPrimaryHost = host === PRIMARY_HOST || host === `www.${PRIMARY_HOST}`;
-    const robotsValue = isPrimaryHost ? 'index,follow' : 'noindex,nofollow';
-    setMetaTag('meta[name="robots"]', 'content', robotsValue);
+    ensureMeta('name', 'description', description);
+    ensureMeta('name', 'robots', robotsValue);
 
-    // Open Graph
-    setMetaTag('meta[property="og:type"]', 'content', 'website');
-    setMetaTag('meta[property="og:site_name"]', 'content', 'DonLabs Development Agency');
-    setMetaTag('meta[property="og:title"]', 'content', title);
-    setMetaTag('meta[property="og:description"]', 'content', description);
-    setMetaTag('meta[property="og:image"]', 'content', image);
-    setMetaTag('meta[property="og:url"]', 'content', url);
-    setMetaTag('meta[property="og:image:width"]', 'content', '1200');
-    setMetaTag('meta[property="og:image:height"]', 'content', '630');
+    // Keywords are intentionally not set: they are ignored by major search
+    // engines and were previously used as a keyword-stuffing shortcut.
+    removeMeta('name', 'keywords');
 
-    // Twitter
-    setMetaTag('meta[name="twitter:card"]', 'content', 'summary_large_image');
-    setMetaTag('meta[name="twitter:title"]', 'content', title);
-    setMetaTag('meta[name="twitter:description"]', 'content', description);
-    setMetaTag('meta[name="twitter:image"]', 'content', image);
+    ensureMeta('property', 'og:type', ogType);
+    ensureMeta('property', 'og:site_name', SITE.name);
+    ensureMeta('property', 'og:title', title);
+    ensureMeta('property', 'og:description', description);
+    if (canonicalHref) {
+      ensureMeta('property', 'og:url', canonicalHref);
+    } else {
+      removeMeta('property', 'og:url');
+    }
+    ensureMeta('property', 'og:image', imageUrl);
+    ensureMeta('property', 'og:image:alt', imageAltText);
+    ensureMeta('property', 'og:locale', SITE.locale);
 
-    // Canonical
-    const canonicalHref = canonical || (isPrimaryHost ? url : `${PRIMARY_ORIGIN}${window.location.pathname}`);
-    if (canonicalHref) ensureLinkCanonical(canonicalHref);
-
-    // Structured data injection (per-page)
-    ensureStructuredData(structuredData);
-
-    // Prefetch large social image to help crawlers and improve link previews where supported
-    try {
-      const id = 'prefetch-og-image';
-      if (!document.getElementById(id)) {
-        const l = document.createElement('link');
-        l.id = id;
-        l.rel = 'preload';
-        l.as = 'image';
-        l.href = image;
-        document.head.appendChild(l);
-      }
-    } catch (e) {
-      // ignore
+    if (useDefaultImage) {
+      ensureMeta('property', 'og:image:width', String(SITE.ogImageWidth));
+      ensureMeta('property', 'og:image:height', String(SITE.ogImageHeight));
+    } else {
+      removeMeta('property', 'og:image:width');
+      removeMeta('property', 'og:image:height');
     }
 
-  }, [title, description, keywords, image, url, canonical, structuredData]);
+    ensureMeta('name', 'twitter:card', 'summary_large_image');
+    ensureMeta('name', 'twitter:site', SITE.twitter);
+    ensureMeta('name', 'twitter:creator', SITE.twitter);
+    ensureMeta('name', 'twitter:title', title);
+    ensureMeta('name', 'twitter:description', description);
+    ensureMeta('name', 'twitter:image', imageUrl);
+    ensureMeta('name', 'twitter:image:alt', imageAltText);
+
+    if (canonicalHref) {
+      ensureLink('canonical', canonicalHref);
+    } else {
+      document.head.querySelector('link[rel="canonical"]')?.remove();
+    }
+
+    setStructuredData('site-structured-data', siteGraph());
+    setStructuredData(
+      'page-structured-data',
+      structuredDataJson ? (JSON.parse(structuredDataJson) as object) : null,
+    );
+  }, [
+    title,
+    description,
+    path,
+    canonical,
+    image,
+    imageAlt,
+    robots,
+    ogType,
+    structuredDataJson,
+  ]);
 
   return null;
 };
 
+export type { SEOProps };
+export { graphForRoute };
 export default SEO;

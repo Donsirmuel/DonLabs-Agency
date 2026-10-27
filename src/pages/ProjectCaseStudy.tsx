@@ -2,25 +2,27 @@ import { Link, Navigate, useParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, CheckCircle2, ExternalLink, Smartphone } from "lucide-react";
 import { useState } from "react";
 import SEO from "@/components/SEO";
+import Breadcrumbs from "@/components/Breadcrumbs";
 import { useContent } from "@/lib/ContentProvider";
-import { findProjectBySlug, getProjectPath } from "@/lib/projects";
+import { findProjectBySlug } from "@/lib/projects";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import NotFound from "@/pages/NotFound";
 import { motion } from "framer-motion";
 import { StaggerItem, StaggerReveal, spring } from "@/components/motion";
+import { getProjectMeta, graphForRoute } from "@/lib/seo";
 
 const hasValidUrl = (url?: string) => !!url && url !== "#";
 
 const PreviewPlaceholder = ({ label }: { label: string }) => (
   <div className="flex min-h-[220px] items-center justify-center rounded-2xl border border-dashed border-border bg-background p-8 text-center">
     <p className="max-w-xs text-sm leading-relaxed text-muted-foreground">
-      Add the {label} showcase image to publish this preview.
+      A {label} preview image is not available for this project.
     </p>
   </div>
 );
 
-const PreviewImage = ({ src, alt, className }: { src?: string; alt: string; className?: string }) => {
+const PreviewImage = ({ src, alt, className, priority = false }: { src?: string; alt: string; className?: string; priority?: boolean }) => {
   const [hasError, setHasError] = useState(false);
 
   if (!src || hasError) {
@@ -32,7 +34,9 @@ const PreviewImage = ({ src, alt, className }: { src?: string; alt: string; clas
       src={src}
       alt={alt}
       className={className}
-      loading="eager"
+      loading={priority ? "eager" : "lazy"}
+      decoding="async"
+      fetchPriority={priority ? "high" : "auto"}
       onError={() => setHasError(true)}
     />
   );
@@ -52,7 +56,7 @@ const ProjectPreview = ({
   if (!desktopImageUrl && !mobileImageUrl) {
     return (
       <div className="rounded-3xl border border-border bg-card p-8 text-sm text-muted-foreground">
-        No case-study preview image has been added for this project yet.
+        A case-study preview image is not available for this project.
       </div>
     );
   }
@@ -71,6 +75,7 @@ const ProjectPreview = ({
             src={desktopImageUrl}
             alt={`${title} desktop preview`}
             className="h-full w-full object-cover"
+            priority
           />
           {!desktopImageUrl && <PreviewPlaceholder label="desktop" />}
         </div>
@@ -118,10 +123,8 @@ const ProjectCaseStudy = () => {
     return <NotFound />;
   }
 
-  const projectPath = getProjectPath(project);
   const liveUrl = hasValidUrl(project.liveUrl) ? project.liveUrl : undefined;
-  const description = project.description;
-  const headline = `${project.title} | DonLabs Case Study`;
+  const meta = getProjectMeta(project);
   const projectType = project.projectType || "Web platform";
   const projectFeatures = Array.isArray(project.features) ? project.features : [];
   const projectTypeLower = projectType.toLowerCase();
@@ -136,51 +139,35 @@ const ProjectCaseStudy = () => {
         ? "We shaped the product around a clearer user flow, useful dashboards, safer request handling, and a launch-ready interface."
         : "We shaped the website around a clearer offer, stronger first impression, smoother user journey, and practical tools behind the scenes.";
   const outcomeText = isCommerceProject
-    ? "The business gets a storefront that feels more trustworthy to shoppers and easier to operate after launch."
+    ? "The storefront is structured so shoppers can browse, decide, and check out with fewer points of confusion, while the team gets a clearer order workflow."
     : isContentProject
-      ? "The brand gets a sharper digital presence that is easier to share, update, and understand at a glance."
+      ? "The site is structured to make the work easier to scan, share, and update."
       : isSaasProject
-        ? "Users get a more useful product experience, while the business gets a stronger foundation for onboarding and growth."
-        : "Visitors understand the business faster, and the team gets a web presence that is easier to maintain and improve.";
+        ? "The product is structured around a clearer user flow and a practical foundation for onboarding."
+        : "The site is structured so visitors can understand the offer faster and the team can maintain it after launch.";
   const impactCards = [
     {
-      title: "The challenge",
+      title: "Project context",
       text: project.clientBenefit || "The project needed a sharper digital experience that made the offer easier to understand and the next step easier to take.",
     },
     {
-      title: "What changed",
+      title: "What we built",
       text: changedText,
     },
     {
-      title: "Why it matters",
+      title: "Outcome focus",
       text: outcomeText,
     },
   ];
   const proofPoints = [
-    `${projectType} delivery`,
-    "Mobile-first experience",
-    "Conversion-focused structure",
+    `${projectType} project`,
+    "Mobile-first layout",
+    "Documented feature set",
   ];
 
   return (
     <main className="min-h-screen bg-background pt-20 text-foreground">
-      <SEO
-        title={headline}
-        description={description}
-        url={typeof window !== "undefined" ? `${window.location.origin}${projectPath}` : projectPath}
-        structuredData={{
-          "@context": "https://schema.org",
-          "@type": "WebPage",
-          name: project.title,
-          description,
-          url: projectPath,
-          mainEntity: {
-            "@type": "CreativeWork",
-            name: project.title,
-            description,
-          },
-        }}
-      />
+      <SEO {...meta} structuredData={graphForRoute(meta, content)} />
 
       <section className="relative overflow-hidden border-b border-border bg-background">
         <motion.div
@@ -196,6 +183,7 @@ const ProjectCaseStudy = () => {
           aria-hidden
         />
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+          <Breadcrumbs meta={meta} className="mb-6" />
           <div className="mb-6 flex flex-wrap items-center gap-3 text-sm">
             <Button asChild variant="ghost" size="sm" className="pl-0 text-muted-foreground hover:text-foreground">
               <Link to="/projects">
@@ -217,7 +205,7 @@ const ProjectCaseStudy = () => {
                   {project.title}
                 </h1>
                 <p className="max-w-2xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-                  {description}
+                  {meta.intro}
                 </p>
               </div>
 
@@ -233,7 +221,7 @@ const ProjectCaseStudy = () => {
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 {liveUrl ? (
                   <Button asChild size="lg" className="w-full text-primary-foreground shadow-md shadow-primary/20 hover:translate-y-[-1px] hover:shadow-hover sm:w-auto">
-                    <a href={liveUrl} target="_blank" rel="noopener noreferrer nofollow">
+                    <a href={liveUrl} target="_blank" rel="noopener noreferrer">
                       <ExternalLink className="h-4 w-4" />
                       View Live Website
                     </a>
@@ -255,7 +243,7 @@ const ProjectCaseStudy = () => {
             </div>
 
             <motion.div whileHover={{ y: -4 }} transition={spring} className="rounded-3xl border border-border bg-card p-5 text-sm text-muted-foreground sm:p-6">
-              <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Project impact</p>
+              <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Project brief</p>
               <div className="mt-5 space-y-4">
                 {impactCards.map((item) => (
                   <div key={item.title} className="rounded-2xl border border-border bg-background px-4 py-3">
@@ -301,7 +289,7 @@ const ProjectCaseStudy = () => {
 
         <div className="space-y-6">
           <motion.div whileHover={{ y: -4 }} transition={spring} className="rounded-3xl border border-border bg-card p-5 sm:p-6">
-            <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">Outcome</p>
+            <p className="text-xs uppercase tracking-[0.22em] text-muted-foreground">What the project set out to improve</p>
             <p className="mt-4 text-base leading-relaxed text-foreground/85 sm:text-lg">
               {project.clientBenefit || "This project solved a real business problem by making the brand look more credible, the experience easier to use, and the next step clearer for visitors."}
             </p>
@@ -310,16 +298,19 @@ const ProjectCaseStudy = () => {
           <motion.div whileHover={{ y: -4 }} transition={spring} className="relative overflow-hidden rounded-3xl border border-primary/20 bg-card p-5 sm:p-6">
             <div className="animate-soft-pulse pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/30 to-transparent" aria-hidden />
             <p className="text-xs uppercase tracking-[0.22em] text-primary">Want something similar?</p>
-            <h2 className="mt-3 text-2xl font-semibold text-foreground">Book a free consultation.</h2>
+            <h2 className="mt-3 text-2xl font-semibold text-foreground">Discuss a similar project.</h2>
             <p className="mt-3 text-muted-foreground">
-              If you want a site that feels polished, explains your offer clearly, and makes it easier for people to reach out, let’s build it together.
+              If you want a site that feels polished, explains your offer clearly, and makes it easier for people to reach out, let&apos;s talk through the scope.
             </p>
-            <div className="mt-5">
+            <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <Button asChild size="lg" className="w-full text-primary-foreground shadow-md shadow-primary/20 hover:translate-y-[-1px] hover:shadow-hover sm:w-auto">
                 <Link to="/contact">
-                  Book a free consultation
+                  Start a conversation
                   <ArrowRight className="h-4 w-4" />
                 </Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="w-full border-border bg-background text-foreground hover:border-primary/40 hover:bg-foreground/5 sm:w-auto">
+                <Link to="/services">Explore services</Link>
               </Button>
             </div>
           </motion.div>

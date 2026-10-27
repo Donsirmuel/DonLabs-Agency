@@ -1,5 +1,5 @@
-import { motion, useReducedMotion } from "framer-motion";
-import type { HTMLAttributes, ReactNode } from "react";
+import { motion, useReducedMotion, type HTMLMotionProps } from "framer-motion";
+import type { ReactNode } from "react";
 
 const Motion = motion;
 
@@ -47,7 +47,7 @@ export const springSnappy = {
   damping: 18,
 } as const;
 
-type SectionRevealProps = HTMLAttributes<HTMLDivElement> & {
+type SectionRevealProps = HTMLMotionProps<"div"> & {
   children: ReactNode;
   className?: string;
   once?: boolean;
@@ -77,7 +77,7 @@ export function SectionReveal({
   );
 }
 
-type StaggerRevealProps = HTMLAttributes<HTMLDivElement> & {
+type StaggerRevealProps = HTMLMotionProps<"div"> & {
   children: ReactNode;
   className?: string;
   once?: boolean;
@@ -108,7 +108,7 @@ export function StaggerReveal({
   );
 }
 
-type StaggerItemProps = HTMLAttributes<HTMLDivElement> & {
+type StaggerItemProps = HTMLMotionProps<"div"> & {
   children: ReactNode;
   className?: string;
 };

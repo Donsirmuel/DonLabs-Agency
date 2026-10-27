@@ -5,11 +5,11 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Routes, Route } from "react-router-dom";
 import Home from "./pages/Home";
-import SEO from "./components/SEO";
 import Navigation from "./components/Navigation";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
 import ScrollToTop from "./components/ScrollToTop";
+import ConsentBanner from "./components/ConsentBanner";
 
 // Route-level code splitting: only Home loads with the initial bundle.
 // All other pages load on demand when the user navigates to them.
@@ -26,7 +26,6 @@ const queryClient = new QueryClient();
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <SEO />
       <Toaster />
       <Sonner />
       <ScrollToTop />
@@ -51,6 +50,7 @@ const App = () => (
         </Routes>
       </Suspense>
       <Footer />
+      <ConsentBanner />
       <BackToTop />
     </TooltipProvider>
   </QueryClientProvider>

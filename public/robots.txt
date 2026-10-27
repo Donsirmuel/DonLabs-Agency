@@ -1,8 +1,41 @@
+# DonLabs robots.txt
+# Last reviewed: 2026-10-27
+#
+# Public content is allowed. The wildcard group intentionally allows AI
+# training crawlers because that is the site owner's existing policy.
+# Search/answer crawlers are listed explicitly so the policy is reviewable.
+
 User-agent: *
 Allow: /
-
-# Sitemap
-Sitemap: https://donlabs.site/sitemap.xml
-
-# Crawl-delay for respectful crawling
 Crawl-delay: 1
+
+# Search and answer-engine crawlers (allowed)
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# Note: Perplexity-User does not currently honor robots.txt. It is not listed
+# here because a rule would not be enforced by that crawler.
+
+# Training crawlers (explicitly allowed, preserving the previous policy)
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://donlabs.site/sitemap.xml

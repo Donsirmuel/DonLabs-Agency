@@ -1,20 +1,19 @@
 import Projects from "@/components/Projects";
 import SEO from "@/components/SEO";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { useContent } from "@/lib/ContentProvider";
+import { STATIC_PAGES, graphForRoute } from "@/lib/seo";
 
 const ProjectsPage = () => {
+  const { content } = useContent();
+  const meta = STATIC_PAGES.projects;
+
   return (
     <main className="min-h-screen bg-background pt-20">
-      <SEO 
-        title="Selected Website and Web Platform Projects | DonLabs" 
-        description="Selected DonLabs projects across business websites, online stores, portfolios, SaaS tools, and web platforms built for clarity, speed, and business outcomes." 
-        // canonical will default to the current runtime URL
-        structuredData={{
-          "@context": "https://schema.org",
-          "@type": "CollectionPage",
-          "name": "DonLabs Selected Work",
-          "description": "Case-study style showcase of websites, online stores, and web platforms"
-        }}
-      />
+      <SEO {...meta} structuredData={graphForRoute(meta, content)} />
+      <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-6 lg:px-8">
+        <Breadcrumbs meta={meta} />
+      </div>
       <div id="projects">
         <Projects />
       </div>

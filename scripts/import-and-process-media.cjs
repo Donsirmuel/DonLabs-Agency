@@ -3,10 +3,10 @@ const path = require('path');
 const sharp = require('sharp');
 const { spawnSync } = require('child_process');
 let ffmpegPath;
-try { ffmpegPath = require('ffmpeg-static'); } catch (e) { ffmpegPath = null; }
+try { ffmpegPath = require('ffmpeg-static'); } catch { ffmpegPath = null; }
 const pngToIco = require('png-to-ico');
 let toIcoPkg = null;
-try { toIcoPkg = require('to-ico'); } catch (e) { /* optional */ }
+try { toIcoPkg = require('to-ico'); } catch { /* optional */ }
 
 const PUBLIC = path.join(__dirname, '..', 'public');
 const OG_DIR = path.join(PUBLIC, 'og');

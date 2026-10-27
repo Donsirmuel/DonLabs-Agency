@@ -1,6 +1,18 @@
-const GA_MEASUREMENT_ID = (import.meta.env.VITE_GA4_MEASUREMENT_ID || '').trim();
+import { getStoredConsent } from './consent';
+
+const GA_MEASUREMENT_ID = (
+  import.meta.env.VITE_GA4_MEASUREMENT_ID || 'G-G4JGN3QK49'
+).trim();
 const GA_SCRIPT_ID = 'google-analytics-gtag';
-const GA_SCRIPT_SRC = (id: string) => `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+const GA_SCRIPT_SRC = (id: string) =>
+  `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`;
+
+const DENIED_CONSENT = {
+  ad_storage: 'denied',
+  ad_user_data: 'denied',
+  ad_personalization: 'denied',
+  analytics_storage: 'denied',
+} as const;
 
 type EventParams = Record<string, string | number | boolean | undefined>;
 
@@ -12,19 +24,32 @@ declare global {
 }
 
 let analyticsInitialized = false;
+let analyticsConfigured = false;
 let analyticsLoadPromise: Promise<void> | null = null;
+let consentGranted = false;
 
 const hasWindow = () => typeof window !== 'undefined';
 
 export const hasAnalyticsId = () => Boolean(GA_MEASUREMENT_ID);
+
+export const hasAnalyticsConsent = () =>
+  consentGranted || getStoredConsent() === 'granted';
+
+const ensureGtag = () => {
+  window.dataLayer = window.dataLayer || [];
+  if (!window.gtag) {
+    window.gtag = (...args: unknown[]) => {
+      window.dataLayer?.push(args);
+    };
+  }
+};
 
 const loadAnalyticsScript = () => {
   if (!hasWindow() || !hasAnalyticsId()) {
     return Promise.resolve();
   }
 
-  const existingScript = document.getElementById(GA_SCRIPT_ID) as HTMLScriptElement | null;
-  if (existingScript) {
+  if (document.getElementById(GA_SCRIPT_ID)) {
     return Promise.resolve();
   }
 
@@ -48,27 +73,33 @@ const loadAnalyticsScript = () => {
   return analyticsLoadPromise;
 };
 
-export const initAnalytics = async () => {
-  if (!hasWindow() || analyticsInitialized || !hasAnalyticsId()) {
+/**
+ * Load GA4 only after explicit consent.
+ *
+ * - Consent Mode defaults are set to denied before the script loads.
+ * - The measurement ID is configured once, with automatic page views disabled.
+ * - No event is sent before `setAnalyticsConsent(true)` / stored consent.
+ */
+export const initAnalytics = async (granted = getStoredConsent() === 'granted') => {
+  if (!hasWindow() || !hasAnalyticsId()) return;
+
+  if (!granted) {
+    consentGranted = false;
     return;
   }
 
-  window.dataLayer = window.dataLayer || [];
-  window.gtag = window.gtag || function gtag(...args: unknown[]) {
-    window.dataLayer?.push(args);
-  };
+  ensureGtag();
 
-  window.gtag('js', new Date());
-  window.gtag('consent', 'default', {
-    ad_storage: 'denied',
-    ad_user_data: 'denied',
-    ad_personalization: 'denied',
-    analytics_storage: 'granted'
-  });
-  window.gtag('config', GA_MEASUREMENT_ID, {
-    anonymize_ip: true,
-    send_page_view: false
-  });
+  if (!analyticsConfigured) {
+    window.gtag?.('consent', 'default', DENIED_CONSENT);
+    window.gtag?.('consent', 'update', { analytics_storage: 'granted' });
+    window.gtag?.('js', new Date());
+    window.gtag?.('config', GA_MEASUREMENT_ID, {
+      anonymize_ip: true,
+      send_page_view: false,
+    });
+    analyticsConfigured = true;
+  }
 
   try {
     await loadAnalyticsScript();
@@ -78,26 +109,40 @@ export const initAnalytics = async () => {
   }
 
   analyticsInitialized = true;
+  consentGranted = true;
+};
+
+export const setAnalyticsConsent = async (granted: boolean) => {
+  if (!hasWindow()) return;
+
+  if (!granted) {
+    consentGranted = false;
+    ensureGtag();
+    window.gtag?.('consent', 'update', DENIED_CONSENT);
+    return;
+  }
+
+  await initAnalytics(true);
 };
 
 export const trackPageView = async (path: string) => {
-  if (!hasAnalyticsId()) return;
+  if (!hasAnalyticsId() || !hasAnalyticsConsent()) return;
 
-  await initAnalytics();
-  if (!window.gtag) return;
+  await initAnalytics(true);
+  if (!analyticsInitialized || !window.gtag) return;
 
   window.gtag('event', 'page_view', {
     page_path: path,
     page_location: window.location.href,
-    page_title: document.title
+    page_title: document.title,
   });
 };
 
 export const trackEvent = async (eventName: string, params: EventParams = {}) => {
-  if (!hasAnalyticsId()) return;
+  if (!hasAnalyticsId() || !hasAnalyticsConsent()) return;
 
-  await initAnalytics();
-  if (!window.gtag) return;
+  await initAnalytics(true);
+  if (!analyticsInitialized || !window.gtag) return;
 
   window.gtag('event', eventName, params);
 };

@@ -1,47 +1,35 @@
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Gauge, ShieldCheck, Sparkles, Zap } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import Section from "@/components/Section";
 import { ASSETS } from "@/lib/assets";
 import { motion } from "framer-motion";
 import { StaggerItem, StaggerReveal, spring } from "@/components/motion";
+import { useContent } from "@/lib/ContentProvider";
+import { STATIC_PAGES } from "@/lib/seo";
 
-const capabilities = [
-  {
-    title: "Business Websites",
-    description:
-      "Polished websites that explain your offer clearly, build trust quickly, and make it easy for visitors to take the next step.",
-    points: [
-      "Clean page layouts",
-      "Fast loading pages",
-      "Easy content updates",
-    ],
+const serviceMedia: Record<string, { image: string; alt: string }> = {
+  'business-websites': {
+    image: ASSETS.businessWebsite,
+    alt: 'Business website project preview',
   },
-  {
-    title: "E-commerce",
-    description:
-      "Online stores with clean product pages, smooth checkout, and simple order management behind the scenes.",
-    points: ["Smooth checkout", "Fast product browsing", "Sales tracking", "Store integrations"],
+  'e-commerce-stores': {
+    image: ASSETS.glitglam,
+    alt: 'Glitglam e-commerce storefront preview',
   },
-  {
-    title: "Custom Web Apps",
-    description:
-      "Tailored web tools that reduce manual work, organise your operations, and give customers a smoother experience.",
-    points: ["Dashboards", "Booking flows", "Customer portals", "Team workflows"],
+  'custom-web-apps': {
+    image: ASSETS.showcaseNearHomeDesktop,
+    alt: 'Near Home booking website preview',
   },
-  {
-    title: "UI/UX Design",
-    description:
-      "Intuitive and engaging designs that enhance user experience and drive conversions.",
-    points: ["User research", "Wireframing & prototyping", "Visual design"],
+  'saas-platforms': {
+    image: ASSETS.showcaseVericlickDesktop,
+    alt: 'VeriClick SaaS link-security interface preview',
   },
-  {
-    title: "Saas Platforms",
-    description:
-      "Scalable software solutions that help businesses manage their operations and serve their customers more effectively.",
-    points: ["Subscription management", "Analytics dashboards", "User management"],
-  }
-];
+  'ui-ux-design': {
+    image: ASSETS.showcaseShobsDesktop,
+    alt: 'Shobs graphic design portfolio design preview',
+  },
+};
 
 const specialistCards = [
   {
@@ -62,7 +50,8 @@ const specialistCards = [
 ];
 
 const Services = () => {
-  const navigate = useNavigate();
+  const { content } = useContent();
+  const meta = STATIC_PAGES.services;
 
   return (
     <Section as="section" className="section-band-dark relative overflow-hidden border-y border-border px-4 py-16 sm:py-20" id="services" aria-labelledby="services-heading">
@@ -85,170 +74,81 @@ const Services = () => {
             What We Offer
           </div>
           <h1 id="services-heading" className="mb-6 text-4xl font-black uppercase leading-[0.98] text-foreground sm:text-5xl md:text-6xl">
-            Web Solutions for
-            <span className="headline-accent block">Growing Businesses.</span>
+            {meta.h1}
           </h1>
           <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            We help businesses turn their website into a clearer, faster, more useful part of their sales and operations.
+            {meta.intro}
           </p>
         </header>
 
         <StaggerReveal className="space-y-6">
-          <StaggerItem>
-          <motion.article whileHover={{ y: -4 }} transition={spring} className="overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/35">
-            <div className="grid lg:grid-cols-2">
-              <div className="p-8">
-                <h2 className="mb-4 text-3xl font-semibold text-foreground">{capabilities[0].title}</h2>
-                <p className="mb-6 text-muted-foreground">{capabilities[0].description}</p>
-                <ul className="space-y-3 text-sm text-foreground/80">
-                  {capabilities[0].points.map((point) => (
-                    <li key={point} className="flex items-center gap-2">
-                      <span className="h-1.5 w-1.5 rounded-full bg-primary" />
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-                <Button variant="hero" className="mt-8" onClick={() => navigate('/contact')}>
-                  Start a Project
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
+          {content.services.map((service, index) => {
+            const media = serviceMedia[service.slug];
+            const imageFirst = index % 2 === 1;
 
-              <div className="border-t border-border bg-background p-3 lg:border-l lg:border-t-0">
-                <img
-                  src={ASSETS.businessWebsite}
-                  alt="Business website project preview"
-                  className="h-full min-h-[300px] w-full rounded-xl object-cover"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          </motion.article>
-          </StaggerItem>
-
-          <StaggerItem>
-          <motion.article whileHover={{ y: -4 }} transition={spring} className="overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/35">
-            <div className="grid lg:grid-cols-2">
-              <div className="p-8 order-2 lg:order-1">
-                <h2 className="mb-4 text-3xl font-semibold text-foreground">{capabilities[1].title}</h2>
-                <p className="mb-6 text-muted-foreground">{capabilities[1].description}</p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {capabilities[1].points.map((point) => (
-                    <div key={point} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground/80">
-                      {point}
+            return (
+              <StaggerItem key={service.slug}>
+                <motion.article
+                  id={service.slug}
+                  whileHover={{ y: -4 }}
+                  transition={spring}
+                  className="scroll-mt-28 overflow-hidden rounded-2xl border border-border bg-card transition-colors hover:border-primary/35"
+                >
+                  <div className="grid lg:grid-cols-2">
+                    <div className={`p-8 ${imageFirst ? 'order-2 lg:order-1' : ''}`}>
+                      <div className="mb-3 flex flex-wrap items-center gap-2">
+                        <h2 className="text-3xl font-semibold text-foreground">{service.title}</h2>
+                        {service.popular && (
+                          <span className="rounded-md border border-primary/35 bg-primary/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
+                            Popular
+                          </span>
+                        )}
+                      </div>
+                      <p className="mb-6 text-muted-foreground">{service.description}</p>
+                      <div className="grid gap-3 sm:grid-cols-2">
+                        {service.features.map((feature) => (
+                          <div key={feature} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground/80">
+                            {feature}
+                          </div>
+                        ))}
+                      </div>
+                      <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+                        <Button asChild variant="hero">
+                          <Link to="/contact">
+                            Discuss this service
+                            <ArrowRight className="h-4 w-4" />
+                          </Link>
+                        </Button>
+                        <Button
+                          asChild
+                          variant="outline"
+                          className="border-border bg-background text-foreground hover:bg-foreground/5"
+                        >
+                          <Link to="/projects">See related projects</Link>
+                        </Button>
+                      </div>
                     </div>
-                  ))}
-                </div>
-                <Button variant="hero" className="mt-8" onClick={() => navigate('/contact')}>
-                  Start a Project
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
 
-              <div className="order-1 border-b border-border bg-background p-3 lg:order-2 lg:border-b-0 lg:border-l">
-                <img
-                  src={ASSETS.glitglam}
-                  alt="Glitglam e-commerce website preview"
-                  className="h-full min-h-[300px] w-full rounded-xl object-cover object-left"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          </motion.article>
-          </StaggerItem>
-
-          <StaggerItem>
-          <motion.article whileHover={{ y: -4 }} transition={spring} className="rounded-2xl border border-border bg-card p-8 transition-colors hover:border-primary/35">
-            <div className="grid lg:grid-cols-2">
-              <div className="p-8 order-2 lg:order-1">
-                <h2 className="mb-4 text-3xl font-semibold text-foreground">{capabilities[3].title}</h2>
-                <p className="mb-6 text-muted-foreground">{capabilities[3].description}</p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {capabilities[3].points.map((point) => (
-                    <div key={point} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground/80">
-                      {point}
+                    <div className={`border-border bg-background p-3 ${imageFirst ? 'order-1 border-b lg:order-2 lg:border-b-0 lg:border-l' : 'border-t lg:border-l lg:border-t-0'}`}>
+                      {media ? (
+                        <img
+                          src={media.image}
+                          alt={media.alt}
+                          className="h-full min-h-[300px] w-full rounded-xl object-cover object-left"
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      ) : (
+                        <div className="flex min-h-[300px] items-center justify-center rounded-xl border border-dashed border-border p-6 text-sm text-muted-foreground">
+                          Project preview coming soon.
+                        </div>
+                      )}
                     </div>
-                  ))}
-                </div>
-                <Button variant="hero" className="mt-8" onClick={() => navigate('/contact')}>
-                  Start a Project
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <div className="order-1 border-b border-border bg-background p-3 lg:order-2 lg:border-b-0 lg:border-l">
-                <img
-                  src={ASSETS.shobsPortfolioScreenshot}
-                  alt="Shobs e-commerce website preview"
-                  className="h-full min-h-[300px] w-full rounded-xl object-cover object-left"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          </motion.article>
-          </StaggerItem>
-
-          <StaggerItem>
-          <motion.article whileHover={{ y: -4 }} transition={spring} className="rounded-2xl border border-border bg-card p-8 transition-colors hover:border-primary/35">
-            <div className="grid lg:grid-cols-2">
-              <div className="p-8 order-2 lg:order-1">
-                <h2 className="mb-4 text-3xl font-semibold text-foreground">{capabilities[2].title}</h2>
-                <p className="mb-6 text-muted-foreground">{capabilities[2].description}</p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {capabilities[2].points.map((point) => (
-                    <div key={point} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground/80">
-                      {point}
-                    </div>
-                  ))}
-                </div>
-                <Button variant="hero" className="mt-8" onClick={() => navigate('/contact')}>
-                  Start a Project
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <div className="order-1 border-b border-border bg-background p-3 lg:order-2 lg:border-b-0 lg:border-l">
-                <img
-                  src={ASSETS.showcaseNorthlineDesktop}
-                  alt="Custom web app project preview"
-                  className="h-full min-h-[300px] w-full rounded-xl object-cover object-left"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          </motion.article>
-          </StaggerItem>
-
-          <StaggerItem>
-          <motion.article whileHover={{ y: -4 }} transition={spring} className="rounded-2xl border border-border bg-card p-8 transition-colors hover:border-primary/35">
-            <div className="grid lg:grid-cols-2">
-              <div className="p-8 order-2 lg:order-1">
-                <h2 className="mb-4 text-3xl font-semibold text-foreground">{capabilities[4].title}</h2>
-                <p className="mb-6 text-muted-foreground">{capabilities[4].description}</p>
-                <div className="grid gap-3 sm:grid-cols-2">
-                  {capabilities[4].points.map((point) => (
-                    <div key={point} className="rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground/80">
-                      {point}
-                    </div>
-                  ))}
-                </div>
-                <Button variant="hero" className="mt-8" onClick={() => navigate('/contact')}>
-                  Start a Project
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-
-              <div className="order-1 border-b border-border bg-background p-3 lg:order-2 lg:border-b-0 lg:border-l">
-                <img
-                  src={ASSETS.showcaseVericlickDesktop}
-                  alt="Saas platform project preview"
-                  className="h-full min-h-[300px] w-full rounded-xl object-cover object-left"
-                  loading="lazy"
-                />
-              </div>
-            </div>
-          </motion.article>
-          </StaggerItem>
+                  </div>
+                </motion.article>
+              </StaggerItem>
+            );
+          })}
         </StaggerReveal>
 
         <section className="mt-14 grid gap-5 md:grid-cols-3">
@@ -267,19 +167,19 @@ const Services = () => {
           <div className="animate-soft-pulse pointer-events-none absolute inset-x-8 top-0 h-px bg-gradient-to-r from-transparent via-primary/25 to-transparent" aria-hidden />
           <h2 className="mb-4 text-3xl font-bold text-foreground sm:text-4xl">Let&apos;s Shape the Right Build</h2>
           <p className="mx-auto mb-8 max-w-2xl text-muted-foreground">
-            Our team is currently accepting new projects. Let&apos;s discuss your goals and map the best way forward.
+            Tell us what you are trying to improve. We will recommend the simplest service or phased plan that fits.
           </p>
           <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <Button variant="hero" size="lg" onClick={() => navigate('/contact')}>
-              Book a Strategy Session
+            <Button asChild variant="hero" size="lg">
+              <Link to="/contact">Book a Strategy Session</Link>
             </Button>
             <Button
+              asChild
               variant="outline"
               size="lg"
               className="border-border bg-background text-foreground hover:bg-foreground/5"
-              onClick={() => navigate('/')}
             >
-              View Our Process
+              <Link to="/projects">View Our Work</Link>
             </Button>
           </div>
         </section>

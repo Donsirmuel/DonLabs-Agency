@@ -1,46 +1,9 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { Link } from "react-router-dom";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ASSETS } from "@/lib/assets";
 import { StaggerReveal, StaggerItem, spring } from "@/components/motion";
-
-function AnimatedNumber({ to, decimals = 1, suffix = "" }: { to: number; decimals?: number; suffix?: string }) {
-  const [value, setValue] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  const prefersReduced = useReducedMotion();
-
-  useEffect(() => {
-    if (prefersReduced) {
-      setValue(to);
-      return;
-    }
-    const el = ref.current;
-    if (!el) return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (!entry.isIntersecting) return;
-        observer.disconnect();
-        const duration = 1200;
-        const startTime = performance.now();
-        const tick = (now: number) => {
-          const progress = Math.min((now - startTime) / duration, 1);
-          const eased = 1 - Math.pow(1 - progress, 3);
-          setValue(eased * to);
-          if (progress < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      },
-      { threshold: 0.4 }
-    );
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [to, prefersReduced]);
-
-  return (
-    <div ref={ref} className="tabular-nums">
-      {value.toFixed(decimals)}{suffix}
-    </div>
-  );
-}
+import { useContent } from "@/lib/ContentProvider";
 
 const collage = [
   {
@@ -64,7 +27,8 @@ const collage = [
 ];
 
 const WhyChooseUs = () => {
-  const prefersReduced = false;
+  const { content } = useContent();
+  const prefersReduced = useReducedMotion() ?? false;
   const collageRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({ target: collageRef, offset: ["start end", "end start"] });
@@ -76,8 +40,8 @@ const WhyChooseUs = () => {
       desc: "Clean, readable builds with clear structure — so your platform stays healthy and easy to extend long after launch.",
     },
     {
-      title: "Measurable conversion thinking",
-      desc: "Every design decision ties to a business goal and conversion psychology, not just aesthetics.",
+      title: "Structure tied to the business goal",
+      desc: "Page structure and interaction decisions start from the business goal, not just aesthetics.",
     },
     {
       title: "Clean handoff & support",
@@ -158,7 +122,7 @@ const WhyChooseUs = () => {
             })}
           </motion.div>
 
-          {/* Floating stat with count-up */}
+          {/* Verifiable project count, linked to the case studies */}
           <motion.div
             initial={prefersReduced ? {} : { opacity: 0, y: 20, scale: 0.95 }}
             whileInView={{ opacity: 1, y: 0, scale: 1 }}
@@ -166,10 +130,10 @@ const WhyChooseUs = () => {
             transition={{ ...spring, delay: 0.3 }}
             className="absolute bottom-2 right-0 z-40 rounded-xl border border-primary/25 bg-background/90 px-5 py-4 shadow-xl shadow-black/60 backdrop-blur-md"
           >
-            <p className="text-[11px] uppercase tracking-[0.18em] text-primary">Avg. conversion lift</p>
-            <p className="mt-1 text-3xl font-bold text-foreground">
-              <AnimatedNumber to={2.4} suffix="×" />
-            </p>
+            <p className="text-[11px] uppercase tracking-[0.18em] text-primary">Public case studies</p>
+            <Link to="/projects" className="mt-1 block text-3xl font-bold text-foreground hover:text-primary">
+              {content.projects.length} projects
+            </Link>
           </motion.div>
         </div>
 

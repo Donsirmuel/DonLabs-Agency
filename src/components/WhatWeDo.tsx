@@ -1,59 +1,58 @@
-import { Braces, Gauge, LayoutTemplate, Orbit } from "lucide-react";
-import { StaggerReveal, StaggerItem } from "@/components/motion";
-import { motion } from "framer-motion";
-import { spring } from "@/components/motion";
+import { ArrowRight, Braces, LayoutTemplate, Orbit } from "lucide-react";
+import { Link } from "react-router-dom";
+import { StaggerReveal, StaggerItem, spring } from "@/components/motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { ASSETS } from "@/lib/assets";
+import { useContent } from "@/lib/ContentProvider";
 
-const items = [
-  {
-    title: "Web Platforms",
-    desc: "High-performance business websites and web apps that look great, load fast, and support real growth.",
-    bullets: ["Marketing sites", "Custom web apps"],
-    icon: <LayoutTemplate className="h-5 w-5" />,
-    span: "md:col-span-2 md:row-span-1",
-    image: ASSETS.showcaseVendoraDesktop,
-    imgAlt: "Vendora e-commerce platform showcase",
+const mediaBySlug: Record<string, { image: string; alt: string }> = {
+  'business-websites': {
+    image: ASSETS.businessWebsite,
+    alt: 'Business website project preview',
   },
-  {
-    title: "SEO Optimization",
-    desc: "Speed and search improvements that help you rank better and feel faster to every visitor.",
-    bullets: ["SEO health checks", "Faster load times"],
-    icon: <Braces className="h-5 w-5" />,
-    span: "md:col-span-2 md:row-span-1",
-    image: ASSETS.showcaseNorthlineDesktop,
-    imgAlt: "Northline Wears commerce platform showcase",
+  'e-commerce-stores': {
+    image: ASSETS.glitglam,
+    alt: 'Glitglam e-commerce storefront preview',
   },
-  {
-    title: "Custom Solutions & Saas Platforms",
-    desc: "Tailored software solutions that address your unique business challenges.",
-    bullets: ["Custom development", "Unique features", "Scalable architecture"],
-    icon: <LayoutTemplate className="h-5 w-5" />,
-    span: "",
+  'custom-web-apps': {
+    image: ASSETS.showcaseNearHomeDesktop,
+    alt: 'Near Home booking website preview',
+  },
+  'saas-platforms': {
     image: ASSETS.showcaseVericlickDesktop,
-    imgAlt: "Vericlick SaaS platform showcase",
+    alt: 'VeriClick SaaS interface preview',
   },
-  {
-    title: "UI/UX Design",
-    desc: "Intuitive and engaging designs that enhance user experience and drive conversions.",
-    bullets: ["User research", "Wireframing & prototyping"],
-    icon: <Orbit className="h-5 w-5" />,
-    span: "",
+  'ui-ux-design': {
     image: ASSETS.showcaseShobsDesktop,
-    imgAlt: "Shobs graphic design portfolio showcase",
+    alt: 'Shobs portfolio design preview',
   },
-  {
-    title: "Commerce Systems",
-    desc: "Shopping experiences that reduce friction and turn browsers into buyers.",
-    bullets: ["Online stores", "Checkout flow"],
-    icon: <Orbit className="h-5 w-5" />,
-    span: "",
-    image: null,
-    imgAlt: "",
-  },
+};
+
+const iconByIndex = [
+  <LayoutTemplate key="layout" className="h-5 w-5" />,
+  <Braces key="braces" className="h-5 w-5" />,
+  <LayoutTemplate key="layout-2" className="h-5 w-5" />,
+  <Orbit key="orbit" className="h-5 w-5" />,
+  <Orbit key="orbit-2" className="h-5 w-5" />,
 ];
 
 const WhatWeDo = () => {
-  const prefersReduced = false;
+  const { content } = useContent();
+  const prefersReduced = useReducedMotion() ?? false;
+
+  const items = content.services.map((service, index) => {
+    const media = mediaBySlug[service.slug];
+    return {
+      title: service.title,
+      desc: service.description,
+      bullets: service.features.slice(0, 3),
+      icon: iconByIndex[index],
+      span: index < 2 ? 'md:col-span-2 md:row-span-1' : '',
+      image: media?.image ?? null,
+      imgAlt: media?.alt ?? '',
+      href: `/services#${service.slug}`,
+    };
+  });
 
   return (
     <section className="section-band-card relative overflow-hidden border-y border-border px-4 py-24" aria-labelledby="what-we-do">
@@ -81,14 +80,14 @@ const WhatWeDo = () => {
             </div>
             <h2 id="what-we-do" className="mb-3 text-4xl font-bold text-foreground md:text-5xl">Capabilities</h2>
             <p className="max-w-3xl text-lg text-foreground/65">
-              Full-stack platforms for brands that want results and not generic templates.
+              Websites, commerce systems, and custom platforms scoped around how the business actually works.
             </p>
           </div>
         </div>
 
         <StaggerReveal className="grid gap-5 md:grid-cols-2" margin="-40px">
           {items.map((it, i) => (
-            <StaggerItem key={i} className={it.span}>
+            <StaggerItem key={it.title} className={it.span}>
               <motion.div
                 whileHover={prefersReduced ? {} : { y: -6 }}
                 transition={spring}
@@ -113,6 +112,7 @@ const WhatWeDo = () => {
                         src={it.image}
                         alt={it.imgAlt}
                         loading="lazy"
+                        decoding="async"
                         className="block max-h-72 w-full object-contain object-top transition-all duration-500 group-hover:-translate-y-1 group-hover:opacity-95 group-hover:grayscale-0 sm:max-h-80"
                       />
                     </div>
@@ -132,6 +132,13 @@ const WhatWeDo = () => {
                     </li>
                   ))}
                 </ul>
+                <Link
+                  to={it.href}
+                  className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-primary underline-offset-4 hover:underline"
+                >
+                  Explore {it.title}
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </motion.div>
             </StaggerItem>
           ))}

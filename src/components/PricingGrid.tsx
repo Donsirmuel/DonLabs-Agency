@@ -1,35 +1,17 @@
 import { Button } from "@/components/ui/button";
 import Section from "@/components/Section";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { BadgeCheck } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useContent } from "@/lib/ContentProvider";
 import { motion } from "framer-motion";
 import { StaggerItem, StaggerReveal, spring } from "@/components/motion";
-
-const pricingFaqs = [
-  {
-    q: "What does each package include?",
-    a: "Each package includes planning, design, build, testing, and launch support. Larger projects add deeper workflows, integrations, and longer support windows.",
-  },
-  {
-    q: "Which payment gateways do you support?",
-    a: "We commonly support Paystack, Flutterwave, and Stripe. We will recommend the best option based on your customers, location, and checkout needs.",
-  },
-  {
-    q: "How is inventory managed?",
-    a: "For online stores, we provide a simple admin area for products, stock, orders, and basic reporting so daily management stays practical.",
-  },
-  {
-    q: "What support do I get after launch?",
-    a: "Every package includes post-launch support. If you need extended maintenance, we provide monthly support plans and on-demand updates.",
-  },
-];
+import { STATIC_PAGES } from "@/lib/seo";
 
 const PricingGrid = () => {
   const { content } = useContent();
-  const navigate = useNavigate();
-  const packages = Array.isArray(content?.pricing) ? content.pricing : [];
+  const meta = STATIC_PAGES.pricing;
+  const packages = content.pricing;
+  const pricingFaqs = content.pricingFaqs || [];
 
   return (
     <Section as="section" className="section-band-dark relative overflow-hidden border-y border-border px-4 py-16 sm:py-20" aria-labelledby="pricing-heading">
@@ -45,11 +27,10 @@ const PricingGrid = () => {
             Clear Website Packages
           </div>
           <h1 id="pricing-heading" className="mb-6 text-4xl font-black uppercase leading-[0.98] text-foreground sm:text-5xl md:text-6xl">
-            Corporate &
-            <span className="headline-accent block">E-commerce Packages</span>
+            {meta.h1}
           </h1>
           <p className="max-w-3xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-            Starting prices for common project types. After a short discovery call, we confirm the exact scope, timeline, and support your business needs.
+            {meta.intro}
           </p>
         </header>
 
@@ -57,9 +38,10 @@ const PricingGrid = () => {
           {packages.map((pkg) => (
             <StaggerItem key={pkg.id}>
               <motion.article
+                id={pkg.id}
                 whileHover={{ y: -5 }}
                 transition={spring}
-                className={`relative flex min-h-[420px] flex-col overflow-hidden rounded-xl border bg-card p-5 transition-colors ${
+                className={`relative flex min-h-[420px] scroll-mt-28 flex-col overflow-hidden rounded-xl border bg-card p-5 transition-colors ${
                   pkg.popular ? "border-primary/55 shadow-hover" : "border-border hover:border-primary/35"
                 }`}
               >
@@ -67,7 +49,7 @@ const PricingGrid = () => {
                   <div className="animate-soft-pulse pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-primary/45 to-transparent" aria-hidden />
                 )}
                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                  <h3 className="text-xl font-semibold text-foreground">{pkg.name}</h3>
+                  <h2 className="text-xl font-semibold text-foreground">{pkg.name}</h2>
                   {pkg.popular && (
                     <span className="w-fit rounded-md border border-primary/35 bg-primary/10 px-2 py-1 text-[10px] font-semibold uppercase tracking-wider text-primary">
                       Recommended
@@ -98,10 +80,11 @@ const PricingGrid = () => {
                         "https://wa.me/2349031386928?text=" +
                           encodeURIComponent(`Hi DonLabs, I am interested in your ${pkg.name} package. Please share the next steps.`),
                         "_blank",
+                        "noopener,noreferrer",
                       )
                     }
                   >
-                    Select Plan
+                    Discuss this package
                   </Button>
                 </div>
               </motion.article>
@@ -110,7 +93,7 @@ const PricingGrid = () => {
         </StaggerReveal>
 
         <div className="mt-8 rounded-xl border border-border bg-card p-5 text-sm leading-relaxed text-muted-foreground">
-          <strong className="text-foreground">Important note:</strong> These are starting prices. Hosting, domain registration, paid tools, and transaction fees are separate, but we can guide setup so there are no awkward surprises.
+          <strong className="text-foreground">Important note:</strong> These are starting prices. Hosting, domain registration, paid tools, and transaction fees are separate. After discovery, DonLabs confirms the exact scope, timeline, and support.
         </div>
 
         <section className="mt-16" aria-labelledby="pricing-faqs">
@@ -119,20 +102,18 @@ const PricingGrid = () => {
           </h2>
 
           <div className="mx-auto max-w-4xl space-y-4">
-            {pricingFaqs.map((qa, i) => (
-              <Collapsible key={i}>
-                <div className="rounded-xl border border-border bg-card p-5 transition-all duration-300 hover:border-primary/40">
-                  <CollapsibleTrigger asChild>
-                    <button className="group flex w-full items-center justify-between gap-4 text-left text-base font-semibold text-foreground sm:text-lg">
-                      <span>{qa.q}</span>
-                      <span className="text-primary transition-transform group-hover:scale-110">+</span>
-                    </button>
-                  </CollapsibleTrigger>
-                  <CollapsibleContent>
-                    <div className="mt-4 border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">{qa.a}</div>
-                  </CollapsibleContent>
+            {pricingFaqs.map((qa) => (
+              <details key={qa.q} className="group rounded-xl border border-border bg-card p-5 transition-colors hover:border-primary/40">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-left text-base font-semibold text-foreground sm:text-lg [&::-webkit-details-marker]:hidden">
+                  <span>{qa.q}</span>
+                  <span className="text-xl leading-none text-primary transition-transform group-open:rotate-45" aria-hidden>
+                    +
+                  </span>
+                </summary>
+                <div className="mt-4 border-t border-border pt-4 text-sm leading-relaxed text-muted-foreground sm:text-base">
+                  {qa.a}
                 </div>
-              </Collapsible>
+              </details>
             ))}
           </div>
         </section>
@@ -144,8 +125,8 @@ const PricingGrid = () => {
             Tell us what you are trying to build, and we will recommend the simplest package or phased plan that fits.
           </p>
           <div className="flex flex-col items-stretch justify-center gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <Button variant="hero" size="lg" onClick={() => navigate('/contact')}>
-              Start a Project
+            <Button asChild variant="hero" size="lg">
+              <Link to="/contact">Start a Project</Link>
             </Button>
             <Button
               variant="outline"
@@ -154,12 +135,13 @@ const PricingGrid = () => {
               onClick={() =>
                 window.open(
                   "https://wa.me/2349031386928?text=" +
-                    encodeURIComponent("Hi DonLabs, I would like to book a strategy session for my project."),
+                    encodeURIComponent("Hi DonLabs, I would like to discuss a project and the right package."),
                   "_blank",
+                  "noopener,noreferrer",
                 )
               }
             >
-              Book Strategy Session
+              Ask on WhatsApp
             </Button>
           </div>
         </section>

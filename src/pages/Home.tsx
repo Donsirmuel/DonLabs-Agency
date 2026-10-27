@@ -1,42 +1,23 @@
 import Hero from "@/components/Hero";
 import SEO from "@/components/SEO";
 import Process from "@/components/Process";
-import Testimonials from "@/components/Testimonials";
+import ProjectEvidence from "@/components/ProjectEvidence";
 import WhatWeDo from "@/components/WhatWeDo";
 import WhyChooseUs from "@/components/WhyChooseUs";
 import FAQ from "@/components/FAQ";
 import { Button } from "@/components/ui/button";
 import { SectionReveal } from "@/components/motion";
-import { useNavigate } from "react-router-dom";
-
-// canonical left to default runtime URL
+import { Link } from "react-router-dom";
+import { useContent } from "@/lib/ContentProvider";
+import { STATIC_PAGES, graphForRoute } from "@/lib/seo";
 
 const Home = () => {
-  const navigate = useNavigate();
+  const { content } = useContent();
+  const meta = STATIC_PAGES.home;
 
   return (
     <main className="min-h-screen bg-background pt-20">
-      <SEO 
-        title="DonLabs - Custom Web Development & Digital Solutions"
-        description="DonLabs is a web development agency building modern websites and web apps. We focus on design, performance, and measurable results for businesses."
-        keywords="DonLabs, web agency, web development, Django, React, e-commerce, digital agency"
-  // canonical will default to the current runtime URL
-        structuredData={{
-          "@context": "https://schema.org",
-          "@type": "WebPage",
-          "mainEntity": {
-            "@type": "Organization",
-            "name": "DonLabs",
-            "description": "DonLabs - web development agency",
-            "url": "/",
-            "sameAs": [
-              "https://github.com/Donsirmuel",
-              "https://linkedin.com/company/donlabs",
-              "https://twitter.com/_donsirmuel"
-            ]
-          }
-        }}
-      />
+      <SEO {...meta} structuredData={graphForRoute(meta, content)} />
       <div id="home">
         <Hero />
       </div>
@@ -44,7 +25,7 @@ const Home = () => {
         <WhatWeDo />
         <WhyChooseUs />
         <Process />
-        <Testimonials />
+        <ProjectEvidence />
         <FAQ />
         <SectionReveal className="px-4 pb-24 pt-4">
           <div className="relative mx-auto max-w-6xl overflow-hidden rounded-3xl border border-border bg-card px-6 py-16 text-center sm:px-10 md:py-20">
@@ -63,19 +44,19 @@ const Home = () => {
                 <span className="headline-accent">business can run on</span>
               </h2>
               <p className="mx-auto mb-10 max-w-2xl text-base text-muted-foreground md:text-lg">
-                Launch a web platform that works as hard as you do — fast, reliable, and built to grow with your business.
+                Launch a web platform with clear structure, fast pages, and practical support after launch.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4">
-                <Button variant="hero" size="lg" onClick={() => navigate('/contact')}>
-                  Let&apos;s talk strategy
+                <Button asChild variant="hero" size="lg">
+                  <Link to="/contact">Let&apos;s talk strategy</Link>
                 </Button>
                 <Button
+                  asChild
                   variant="outline"
                   size="lg"
                   className="border-border bg-background text-foreground hover:bg-foreground/5"
-                  onClick={() => navigate('/services')}
                 >
-                  Explore services
+                  <Link to="/services">Explore services</Link>
                 </Button>
               </div>
             </div>

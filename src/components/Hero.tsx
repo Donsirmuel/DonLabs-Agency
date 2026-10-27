@@ -1,21 +1,20 @@
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { ArrowRight, Check } from "lucide-react";
-import { useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { spring, springBounce } from "@/components/motion";
 import { ASSETS } from "@/lib/assets";
 import GlowField from "@/components/GlowField";
 
-const capabilities = ["React builds", "Django backends", "Commerce systems", "Dashboards", "Launch support", "SaaS solutions", "API development", "SEO & analytics", "UI/UX design", "Web3 integrations"];
+const capabilities = ["React builds", "Django backends", "Commerce systems", "Dashboards", "Launch support", "SaaS solutions", "API development", "SEO & analytics", "UI/UX design", "Web apps"];
 
 const Hero = () => {
-  const navigate = useNavigate();
-  const prefersReduced = false;
+  const prefersReduced = useReducedMotion() ?? false;
 
   const lines = [
-    "Websites that",
+    "Websites that ",
     <span key="accent" className="headline-accent">convert</span>,
-    "& scale with you",
+    " & scale with you",
   ];
 
   return (
@@ -101,8 +100,8 @@ const Hero = () => {
               transition={{ ...spring, delay: 0.6 }}
               className="mb-9 max-w-xl text-base leading-relaxed text-foreground/65 sm:mb-10 sm:text-lg"
             >
-              We design and build fast, reliable websites and web apps for modern businesses — 
-              focused on clean design, strong performance, and measurable growth.
+              We design and build fast, reliable websites and web apps for modern businesses —
+              focused on clean design, strong performance, and a clear customer journey.
             </motion.p>
 
             <motion.div
@@ -111,22 +110,19 @@ const Hero = () => {
               transition={{ ...spring, delay: 0.72 }}
               className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4"
             >
-              <Button
-                variant="hero"
-                size="lg"
-                className="w-full sm:w-auto"
-                onClick={() => document.getElementById("process-section")?.scrollIntoView({ behavior: "smooth" })}
-              >
-                See our process
+              <Button asChild variant="hero" size="lg" className="w-full sm:w-auto">
+                <a href="#process-section">See our process</a>
               </Button>
               <Button
+                asChild
                 variant="outline"
                 size="lg"
                 className="w-full text-foreground sm:w-auto"
-                onClick={() => navigate("/projects")}
               >
-                View projects
-                <ArrowRight className="h-4 w-4" />
+                <Link to="/projects">
+                  View projects
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </Button>
             </motion.div>
 
@@ -191,7 +187,7 @@ const Hero = () => {
                 <span className="h-2.5 w-2.5 rounded-full bg-foreground/25" />
                 <span className="h-2.5 w-2.5 rounded-full bg-foreground/25" />
                 <span className="ml-3 flex-1 truncate rounded-md bg-foreground/[0.06] px-3 py-1 text-[11px] text-foreground/50">
-                  donlabs.agency
+                  donlabs.site
                 </span>
                 <span className="relative rounded-full border border-primary/25 bg-primary/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-primary">
                   <motion.span
