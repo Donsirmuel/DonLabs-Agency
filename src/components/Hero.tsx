@@ -206,7 +206,7 @@ const Hero = () => {
                   alt="DonLabs web project showcase"
                   className="h-auto w-full object-cover"
                   loading="eager"
-                  fetchPriority="high"
+                  {...({ fetchpriority: "high" } as Record<string, string>)}
                 />
                 <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" aria-hidden />
               </div>

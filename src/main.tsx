@@ -60,9 +60,22 @@ function mountErrorOverlay() {
   });
 
   window.addEventListener('unhandledrejection', (ev) => {
+    const rawMsg =
+      typeof ev.reason === 'string'
+        ? ev.reason
+        : ev.reason instanceof Error
+          ? ev.reason.message
+          : JSON.stringify(ev.reason, Object.getOwnPropertyNames(ev.reason || {}), 2);
+    if (
+      rawMsg &&
+      (rawMsg.includes('WebSocket') ||
+        rawMsg.includes('vite') ||
+        rawMsg.includes('ResizeObserver'))
+    ) {
+      return;
+    }
     console.error('Unhandled rejection', ev.reason);
-    const msg = typeof ev.reason === 'string' ? ev.reason : JSON.stringify(ev.reason, Object.getOwnPropertyNames(ev.reason || {}), 2);
-    show('Unhandled Rejection:\n' + msg);
+    show('Unhandled Rejection:\n' + rawMsg);
   });
 }
 

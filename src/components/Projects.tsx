@@ -35,7 +35,7 @@ const ProjectMedia = ({ title, imageUrl, priority = false }: ProjectMediaProps) 
           className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           loading={priority ? "eager" : "lazy"}
           decoding="async"
-          fetchPriority={priority ? "high" : "auto"}
+          {...({ fetchpriority: priority ? "high" : "auto" } as Record<string, string>)}
         />
       </button>
 

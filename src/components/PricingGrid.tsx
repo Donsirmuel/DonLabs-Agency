@@ -72,19 +72,17 @@ const PricingGrid = () => {
                 </ul>
 
                 <div className="mt-auto">
-                  <Button
-                    variant={pkg.popular ? "hero" : "outline"}
-                    className="w-full"
-                    onClick={() =>
-                      window.open(
+                  <Button asChild variant={pkg.popular ? "hero" : "outline"} className="w-full">
+                    <a
+                      href={
                         "https://wa.me/2349031386928?text=" +
-                          encodeURIComponent(`Hi DonLabs, I am interested in your ${pkg.name} package. Please share the next steps.`),
-                        "_blank",
-                        "noopener,noreferrer",
-                      )
-                    }
-                  >
-                    Discuss this package
+                        encodeURIComponent(`Hi DonLabs, I am interested in your ${pkg.name} package. Please share the next steps.`)
+                      }
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Discuss this package
+                    </a>
                   </Button>
                 </div>
               </motion.article>
@@ -129,19 +127,21 @@ const PricingGrid = () => {
               <Link to="/contact">Start a Project</Link>
             </Button>
             <Button
+              asChild
               variant="outline"
               size="lg"
               className="border-border bg-background text-foreground hover:bg-foreground/5"
-              onClick={() =>
-                window.open(
-                  "https://wa.me/2349031386928?text=" +
-                    encodeURIComponent("Hi DonLabs, I would like to discuss a project and the right package."),
-                  "_blank",
-                  "noopener,noreferrer",
-                )
-              }
             >
-              Ask on WhatsApp
+              <a
+                href={
+                  "https://wa.me/2349031386928?text=" +
+                  encodeURIComponent("Hi DonLabs, I would like to discuss a project and the right package.")
+                }
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ask on WhatsApp
+              </a>
             </Button>
           </div>
         </section>
