@@ -9,8 +9,9 @@ export default defineConfig(({ mode }) => ({
   // Always build from root so absolute URLs, sitemap, and OG tags stay correct.
   base: "/",
   server: {
-    host: "::",
-    port: 8080,
+    host: "0.0.0.0",
+    port: 3000,
+    allowedHosts: true,
   },
   plugins: [react(), mode === "development" && componentTagger()].filter(Boolean),
   resolve: {

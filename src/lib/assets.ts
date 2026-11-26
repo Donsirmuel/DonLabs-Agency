@@ -61,6 +61,9 @@ export const ASSETS = {
   sungridScreenshot: getAssetPath('sungrid-screenshot.webp'),
   showcaseSungridDesktop: getAssetPath('project-showcases/desktop/sungrid-systems.webp'),
   showcaseSungridMobile: getAssetPath('project-showcases/mobile/sungrid-systems.webp'),
+  glowLabScreenshot: getAssetPath('assets/aistudio/glow_lab_nice_vercel_app_desktop_mockup_d95662a6.png'),
+  showcaseGlowLabDesktop: getAssetPath('assets/aistudio/mockup-desktop-framed_56eb28fb.png'),
+  showcaseGlowLabMobile: getAssetPath('assets/aistudio/mockup-mobile-framed_6562ce4d.png'),
   // Other project images
   businessWebsite: getAssetPath('business website.png'),
   // Hero background images - place copies in public/ as hero.jpg and hero-mobile.jpg

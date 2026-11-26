@@ -17,9 +17,9 @@ import { getProjectPath } from '../projectSlug';
 describe('route inventory', () => {
   const routes = getAllIndexableRoutes(defaultContent);
 
-  it('has 6 static pages and 12 project routes', () => {
-    expect(routes).toHaveLength(18);
-    expect(routes.filter((route) => route.kind === 'project')).toHaveLength(12);
+  it('has 6 static pages and 13 project routes', () => {
+    expect(routes).toHaveLength(19);
+    expect(routes.filter((route) => route.kind === 'project')).toHaveLength(13);
   });
 
   it('has unique canonical paths', () => {

@@ -93,12 +93,12 @@ export const STATIC_PAGES = {
   pricing: {
     kind: 'pricing',
     path: '/pricing',
-    title: 'Pricing | DonLabs Website & E-commerce Packages',
+    title: 'Pricing | DonLabs Landing Page, Website & E-commerce Packages',
     description:
-      'View starting packages for corporate websites and e-commerce builds from DonLabs. Custom platforms are scoped after discovery so the budget matches the work.',
-    h1: 'Corporate & E-commerce Packages',
+      'View starting packages for landing pages, corporate websites, and e-commerce builds from DonLabs. Custom platforms are scoped after discovery so the budget matches the work.',
+    h1: 'Website & E-commerce Packages',
     intro:
-      'Clear starting packages for business websites and e-commerce. Custom platforms are scoped after discovery so the budget matches the work.',
+      'Clear starting packages for landing pages, business websites, and e-commerce. Custom platforms are scoped after discovery so the budget matches the work.',
     shortName: 'Pricing',
     ogType: 'website',
     robots: INDEXABLE_ROBOTS,

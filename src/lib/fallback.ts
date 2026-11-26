@@ -296,7 +296,7 @@ const renderProject = (meta: RouteMeta, content: SiteContent) => {
     if (type.includes('commerce') || type.includes('marketplace')) return service.slug === 'e-commerce-stores';
     if (type.includes('saas')) return service.slug === 'saas-platforms';
     if (type.includes('portfolio')) return service.slug === 'ui-ux-design';
-    if (type.includes('website')) return service.slug === 'business-websites';
+    if (type.includes('landing') || type.includes('website')) return service.slug === 'business-websites';
     return service.slug === 'custom-web-apps';
   });
 

@@ -333,6 +333,27 @@ export const defaultContent: SiteContent = {
       clientBenefit:
         'The site was designed to help guests judge a stay faster by leading with work essentials, sleep quality, and simple booking steps.',
     },
+    {
+      title: 'Glow Lab NG',
+      slug: 'glow-lab-ng',
+      description:
+        'A single-page landing website for a skincare clinic in Lekki Phase 1, Lagos, built to explain non-bleaching treatments clearly, publish upfront pricing, and book free consultations on WhatsApp.',
+      features: [
+        'Treatment guide with category filters and upfront Naira pricing',
+        '60-second skin quiz matching visitors to the right treatment',
+        'Glow Club monthly membership breakdown and clinic FAQ',
+        'Direct WhatsApp booking for first-visit skin consultations',
+        'Local SEO and structured data for Lekki and Lagos searches',
+      ],
+      liveUrl: 'https://glow-lab-nice.vercel.app/',
+      imageUrl: ASSETS.glowLabScreenshot,
+      caseStudyDesktopImageUrl: ASSETS.showcaseGlowLabDesktop,
+      caseStudyMobileImageUrl: ASSETS.showcaseGlowLabMobile,
+      hasLive: true,
+      projectType: 'Landing Page',
+      clientBenefit:
+        'The landing page was structured to build trust early by stating the clinic’s zero-bleaching stance upfront, showing treatment rates before booking, and guiding visitors straight to a WhatsApp consultation.',
+    },
   ],
   services: [
     {
@@ -349,7 +370,7 @@ export const defaultContent: SiteContent = {
         'Launch support with optional care after handoff',
       ],
       popular: false,
-      recommendedPackage: 'Corporate / Business Website',
+      recommendedPackage: 'Landing Page / Corporate Website',
     },
     {
       title: 'E-commerce Stores',
@@ -441,6 +462,18 @@ export const defaultContent: SiteContent = {
     ],
   },
   pricing: [
+    {
+      id: 'landing-page',
+      name: 'Landing Page',
+      price: '₦150,000+',
+      desc: 'For campaigns, clinics, product launches, and focused offers that need a fast single-page site built to drive enquiries or bookings.',
+      includes: [
+        'Single-page layout structured around one clear offer and call to action',
+        'Mobile-first design with fast asset loading and clean typography',
+        'WhatsApp, form, or booking link integration for direct enquiries',
+        'Technical SEO, metadata, analytics setup & 2 weeks post-launch support',
+      ],
+    },
     {
       id: 'corporate',
       name: 'Corporate / Business Website',
