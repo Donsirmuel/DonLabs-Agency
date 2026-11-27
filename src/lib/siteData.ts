@@ -87,44 +87,6 @@ export const defaultContent: SiteContent = {
   },
   projects: [
     {
-      title: 'DevBlog Platform',
-      slug: 'devblog-platform',
-      description:
-        'An editorial publishing system built to replace slow manual article handling with role-based workflows, scheduled publishing, and fast SEO-ready pages.',
-      features: [
-        'Custom CMS with editorial roles and scheduling',
-        'Markdown and rich-text support with media management',
-        'SEO-friendly routing and metadata management',
-        'Performance optimizations for fast time-to-interactive',
-        'Responsive layout and accessible components',
-      ],
-      imageUrl: ASSETS.devblogScreenshot,
-      caseStudyDesktopImageUrl: ASSETS.devblogScreenshot,
-      hasLive: false,
-      projectType: 'Content Management',
-      clientBenefit:
-        'The project focused on reducing editorial friction by centralising author roles, scheduling, media handling, metadata, and performance-focused reading pages.',
-    },
-    {
-      title: 'Glitglam Storefront',
-      slug: 'glitglam-storefront',
-      description:
-        'An e-commerce storefront built to focus on clearer product discovery, faster mobile shopping, smoother checkout, and easier order management.',
-      features: [
-        'Improved checkout UX and faster cart flows',
-        'Server-side rendering for product pages',
-        'Inventory sync and admin dashboards',
-        'Mobile-first responsive design',
-        'Payment gateway integration and analytics',
-      ],
-      imageUrl: ASSETS.glitglam,
-      caseStudyDesktopImageUrl: ASSETS.glitglam,
-      hasLive: false,
-      projectType: 'E-Commerce',
-      clientBenefit:
-        'The build focused on reducing buying friction by improving the mobile journey, simplifying checkout decisions, and giving the business a cleaner way to manage products and orders.',
-    },
-    {
       title: 'Shindara Style Hub',
       slug: 'shindara-style-hub',
       description:
@@ -189,25 +151,6 @@ export const defaultContent: SiteContent = {
         'The goal was a stronger digital showroom where prospects can understand the offer, scan the work, and start a conversation quickly.',
     },
     {
-      title: 'Vendora',
-      slug: 'vendora',
-      description:
-        'A marketplace-style commerce experience focused on faster product discovery, reliable checkout, and cleaner vendor/order workflows.',
-      features: [
-        'Multi-vendor product listings with search and filtering',
-        'Secure checkout with payment gateway integration',
-        'Responsive UX tuned for mobile shoppers',
-        'Admin workflows for vendors and order management',
-      ],
-      imageUrl: ASSETS.vendoraScreenshot,
-      caseStudyDesktopImageUrl: ASSETS.showcaseVendoraDesktop,
-      caseStudyMobileImageUrl: ASSETS.showcaseVendoraMobile,
-      hasLive: false,
-      projectType: 'Marketplace',
-      clientBenefit:
-        'The project focused on making search, filtering, checkout, and admin handling feel more predictable across a multi-vendor catalog.',
-    },
-    {
       title: 'Northline Wears',
       slug: 'northline-wears',
       description:
@@ -227,27 +170,6 @@ export const defaultContent: SiteContent = {
       projectType: 'Fashion E-Commerce',
       clientBenefit:
         'The storefront was designed to make the brand feel more credible online while helping shoppers browse products, understand the style direction, and move toward enquiry or purchase.',
-    },
-    {
-      title: 'VeriClick',
-      slug: 'vericlick',
-      description:
-        'A SaaS link-security product that checks traffic before it reaches protected pages, helping teams filter bot clicks, suspicious IPs, and distorted analytics.',
-      features: [
-        'Bot detection and suspicious traffic screening on every click',
-        'Custom IP rules and allow/block configurations',
-        'Plain-language explanations for why each request was flagged',
-        'Real-time click analytics and request insights',
-        'SaaS subscription model with a free beta tier',
-      ],
-      liveUrl: 'https://vericlick.site',
-      imageUrl: ASSETS.vericlickScreenshot,
-      caseStudyDesktopImageUrl: ASSETS.showcaseVericlickDesktop,
-      caseStudyMobileImageUrl: ASSETS.showcaseVericlickMobile,
-      hasLive: true,
-      projectType: 'SaaS',
-      clientBenefit:
-        'The product was designed to screen suspicious clicks automatically and explain every allow/block decision in plain language.',
     },
     {
       title: 'OOH JAY Plumbing & Construction',
@@ -353,6 +275,84 @@ export const defaultContent: SiteContent = {
       projectType: 'Landing Page',
       clientBenefit:
         'The landing page was structured to build trust early by stating the clinic’s zero-bleaching stance upfront, showing treatment rates before booking, and guiding visitors straight to a WhatsApp consultation.',
+    },
+    {
+      title: 'DevBlog Platform',
+      slug: 'devblog-platform',
+      description:
+        'An editorial publishing system built to replace slow manual article handling with role-based workflows, scheduled publishing, and fast SEO-ready pages.',
+      features: [
+        'Custom CMS with editorial roles and scheduling',
+        'Markdown and rich-text support with media management',
+        'SEO-friendly routing and metadata management',
+        'Performance optimizations for fast time-to-interactive',
+        'Responsive layout and accessible components',
+      ],
+      imageUrl: ASSETS.devblogScreenshot,
+      caseStudyDesktopImageUrl: ASSETS.devblogScreenshot,
+      hasLive: false,
+      projectType: 'Content Management',
+      clientBenefit:
+        'The project focused on reducing editorial friction by centralising author roles, scheduling, media handling, metadata, and performance-focused reading pages.',
+    },
+    {
+      title: 'Glitglam Storefront',
+      slug: 'glitglam-storefront',
+      description:
+        'An e-commerce storefront built to focus on clearer product discovery, faster mobile shopping, smoother checkout, and easier order management.',
+      features: [
+        'Improved checkout UX and faster cart flows',
+        'Server-side rendering for product pages',
+        'Inventory sync and admin dashboards',
+        'Mobile-first responsive design',
+        'Payment gateway integration and analytics',
+      ],
+      imageUrl: ASSETS.glitglam,
+      caseStudyDesktopImageUrl: ASSETS.glitglam,
+      hasLive: false,
+      projectType: 'E-Commerce',
+      clientBenefit:
+        'The build focused on reducing buying friction by improving the mobile journey, simplifying checkout decisions, and giving the business a cleaner way to manage products and orders.',
+    },
+    {
+      title: 'Vendora',
+      slug: 'vendora',
+      description:
+        'A marketplace-style commerce experience focused on faster product discovery, reliable checkout, and cleaner vendor/order workflows.',
+      features: [
+        'Multi-vendor product listings with search and filtering',
+        'Secure checkout with payment gateway integration',
+        'Responsive UX tuned for mobile shoppers',
+        'Admin workflows for vendors and order management',
+      ],
+      imageUrl: ASSETS.vendoraScreenshot,
+      caseStudyDesktopImageUrl: ASSETS.showcaseVendoraDesktop,
+      caseStudyMobileImageUrl: ASSETS.showcaseVendoraMobile,
+      hasLive: false,
+      projectType: 'Marketplace',
+      clientBenefit:
+        'The project focused on making search, filtering, checkout, and admin handling feel more predictable across a multi-vendor catalog.',
+    },
+    {
+      title: 'VeriClick',
+      slug: 'vericlick',
+      description:
+        'A SaaS link-security product that checks traffic before it reaches protected pages, helping teams filter bot clicks, suspicious IPs, and distorted analytics.',
+      features: [
+        'Bot detection and suspicious traffic screening on every click',
+        'Custom IP rules and allow/block configurations',
+        'Plain-language explanations for why each request was flagged',
+        'Real-time click analytics and request insights',
+        'SaaS subscription model with a free beta tier',
+      ],
+      liveUrl: 'https://vericlick.site',
+      imageUrl: ASSETS.vericlickScreenshot,
+      caseStudyDesktopImageUrl: ASSETS.showcaseVericlickDesktop,
+      caseStudyMobileImageUrl: ASSETS.showcaseVericlickMobile,
+      hasLive: true,
+      projectType: 'SaaS',
+      clientBenefit:
+        'The product was designed to screen suspicious clicks automatically and explain every allow/block decision in plain language.',
     },
   ],
   services: [

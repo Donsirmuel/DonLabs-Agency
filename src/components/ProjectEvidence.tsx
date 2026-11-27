@@ -8,9 +8,13 @@ import { StaggerReveal, StaggerItem } from '@/components/motion';
  * Factual project evidence. This replaces the previous fabricated testimonials:
  * no invented names, quotes, ratings, or "verified client" labels.
  */
+const FEATURED_SLUGS = ['jurista-law', 'glow-lab-ng', 'shindara-style-hub'] as const;
+
 const ProjectEvidence = () => {
   const { content } = useContent();
-  const projects = content.projects.slice(0, 3);
+  const projects = FEATURED_SLUGS.map((slug) =>
+    content.projects.find((project) => project.slug === slug),
+  ).filter((project): project is NonNullable<typeof project> => Boolean(project));
 
   return (
     <section
